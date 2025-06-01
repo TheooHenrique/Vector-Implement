@@ -2,13 +2,16 @@
 #define _VECTOR_HPP_
 
 #include <algorithm>        // std::copy, std::equal, std::fill
+#include <array>
 #include <cassert>          // assert()
 #include <cstddef>          // std::size_t
 #include <initializer_list> // std::initializer_list
+#include <unordered_map>
 #include <iostream>         // std::cout, std::endl
 #include <iterator> // std::advance, std::begin(), std::end(), std::ostream_iterator
 #include <limits> // std::numeric_limits<T>
 #include <memory> // std::unique_ptr
+#include <vector>
 
 /// Sequence container namespace.
 namespace sc {
@@ -25,13 +28,27 @@ namespace sc {
  * \tparam T The type of the elements.
  */
 template <typename T> class vector {
+
   //=== Aliases
-public:
+  public:
   using size_type = unsigned long;   //!< The size type.
   using value_type = T;              //!< The value type.
   using pointer = value_type *;      //!< Pointer to a value in the container.
   using reference = value_type &;    //!< Reference to a value in the container.
   using const_reference = const T &; //!< Const ref to a value in the container.
+
+  private:
+  [[nodiscard]] bool full() const;
+
+  T* m_data;             //!< Área de armazenamento.
+  size_type m_capacity;  //!< Capacidade do array.
+  size_type m_end;       //!< Marca o final do vetor ou indica a quantidade de elementos.
+  T *m_storage;          //!< The list's data storage area.
+
+  public:
+
+  //!< The ordered map that relate the type T and his default constructor
+  //std::unordered_map<T, auto> <----- NÃO SEI COMO FAZER ESSA MAP PQ DEPENDE DO TIPO T
 
   //!< The iterator, instantiated from a template class.
   class iterator {};
@@ -40,9 +57,25 @@ public:
   class const_iterator {};
 
   //=== [I] SPECIAL MEMBERS (6 OF THEM)
-  explicit vector(size_type cp = 0) {}
-  virtual ~vector() {}
-  vector(const vector &);
+  explicit vector(size_type cp = 0) {
+    m_data = new T[cp];
+    m_capacity = cp;
+    m_end = 0;
+    for (size_type i = 0; i < cp; i++){
+      m_data[m_end] /*= defaultT*/; //Default T vai ser um mapa ordenado que associa o tipo entrado com sua entrada padrao. 
+      m_end++;
+    }
+  }
+
+  virtual ~vector() {delete[] m_data;}
+
+  vector(const vector& other){
+    m_data = new T[other.capacity()];
+    m_capacity = other.m_capacity;
+    m_end = other.m_end;
+
+    std::copy(other.m_data, other.m_data + other.m_end, this->m_data);
+  };
   vector(const std::initializer_list<T> &il) {}
   template <typename InputItr> vector(InputItr, InputItr);
 
@@ -78,7 +111,14 @@ public:
   iterator insert(const_iterator pos,
                   const std::initializer_list<value_type> &ilist);
 
-  void reserve(size_type);
+  void reserve(size_type new_cap){
+
+    m_data = new T[new_cap];
+    m_capacity = new_cap;
+    //m_end = NÃO CONSIGO ME COMUNICAR COM O MEU VETOR "ATUAL", POR ISSO NAO CONSIGO SETAR UM NOVO M_END (NÃO SEI QUAL ERA O ANTIGO) 
+    std::copy(m_data, m_data + m_end, this->m_data); //QUERO COPIAR O ARRAY ANTIGO PRA ESSE NOVO COM MAIS CAPACIDADE, MAS NÃO SEI ACESSAR O ARRAY ANTIGO
+    
+  }
   void shrink_to_fit();
 
   void assign(size_type count, const_reference value);
@@ -127,12 +167,8 @@ public:
     swap(first.m_storage, second.m_storage);
   }
 
-private:
-  [[nodiscard]] bool full() const;
 
-  size_type m_end;      //!< The list's current size.
-  size_type m_capacity; //!< The list's storage capacity.
-  T *m_storage;         //!< The list's data storage area.
+  
 };
 
 // [VI] Operators
