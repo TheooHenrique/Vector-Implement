@@ -51,18 +51,59 @@ template <typename T> class vector {
   //std::unordered_map<T, auto> <----- NÃO SEI COMO FAZER ESSA MAP PQ DEPENDE DO TIPO T
 
   //!< The iterator, instantiated from a template class.
-  class iterator {};
+  class iterator {
+    using iterator_category = std::random_access_iterator_tag;
+    using size_type = unsigned long;   //!< The size type.
+    using value_type = T;              //!< The value type.
+    using pointer = value_type *;      //!< Pointer to a value in the container.
+    using reference = value_type &;    //!< Reference to a value in the container.
+    using const_reference = const T &; //!< Const ref to a value in the container.
+
+    private:
+    T* m_ptr;
+
+    public:
+    iterator(T* ptr = nullptr) : m_ptr {ptr}{ }
+
+
+    //Acess Operator
+    reference operator*(){ return m_ptr; }
+
+    //Assignment Operator
+    reference&operator=(const iterator&) = default;
+
+    /// As in: ++it;
+    iterator& operator++() {
+      m_ptr++;
+      return *this;
+    }
+    /// As in: it++;
+    iterator operator++(int) {
+      iterator temp{ *this };
+      m_ptr++;
+      return temp;
+    }
+
+    //Comparation Operator
+    bool operator==(const iterator& other) const { return (m_ptr == other.m_ptr); }
+
+  };
 
   //!< The const_iterator, instantiated from a template class.
   class const_iterator {};
 
   //=== [I] SPECIAL MEMBERS (6 OF THEM)
-  explicit vector(size_type cp = 0) {
+  vector(){
+    m_data = new T[0];
+    m_capacity = 0;
+    m_end = 0;
+  }
+  explicit vector(size_type cp) {
     m_data = new T[cp];
     m_capacity = cp;
     m_end = 0;
-    for (size_type i = 0; i < cp; i++){
-      m_data[m_end] /*= defaultT*/; //Default T vai ser um mapa ordenado que associa o tipo entrado com sua entrada padrao. 
+    for (size_type i = 0; i < cp; ++i){
+      m_data[m_end] = T(); 
       m_end++;
     }
   }
@@ -70,27 +111,47 @@ template <typename T> class vector {
   virtual ~vector() {delete[] m_data;}
 
   vector(const vector& other){
-    m_data = new T[other.capacity()];
-    m_capacity = other.m_capacity;
-    m_end = other.m_end;
+    
+    if (other.capacity() <= 0){
+      m_data = new T[0];
+      m_capacity = 0;
+      m_end = 0;
+    }
+    else{
+      m_data = new T[other.capacity()];
+      m_capacity = other.m_capacity;
+      m_end = other.m_end;
+      std::copy(other.m_data, other.m_data + other.m_end, this->m_data);
+    }
 
-    std::copy(other.m_data, other.m_data + other.m_end, this->m_data);
   };
+
   vector(const std::initializer_list<T> &il) {}
-  template <typename InputItr> vector(InputItr, InputItr);
+
+  template <typename InputItr> vector(InputItr first, InputItr last){
+    size_type len = std::distance(first, last);
+    m_data = new T[len];
+    m_capacity = len;
+    m_end = 0;
+    while (m_end != len){
+      m_data[m_end] = first;
+      first++;
+      m_end++;
+    }
+  };
 
   vector &operator=(const vector &);
 
   //=== [II] ITERATORS
-  iterator begin();
-  iterator end();
+  iterator begin() { return iterator{ &m_data[0] }; }
+  iterator end() { return iterator{ m_data + m_end }; }
   const_iterator cbegin() const;
   const_iterator cend() const;
 
   // [III] Capacity
-  [[nodiscard]] size_type size() const;
-  [[nodiscard]] size_type capacity() const;
-  [[nodiscard]] bool empty() const;
+  [[nodiscard]] size_type size() const {return m_end;};
+  [[nodiscard]] size_type capacity() const {return m_capacity;};
+  [[nodiscard]] bool empty() const {return m_end == 0;};
 
   // [IV] Modifiers
   void clear();
@@ -112,12 +173,15 @@ template <typename T> class vector {
                   const std::initializer_list<value_type> &ilist);
 
   void reserve(size_type new_cap){
+    /*if (new_cap > m_capacity){
+      auto aux = m_data;
+      m_data = new T[new_cap];
+      m_capacity = new_cap;
+      std::copy(aux, aux + m_end, this->m_data); 
+      delete[] aux;
+    }*/
 
-    m_data = new T[new_cap];
-    m_capacity = new_cap;
-    //m_end = NÃO CONSIGO ME COMUNICAR COM O MEU VETOR "ATUAL", POR ISSO NAO CONSIGO SETAR UM NOVO M_END (NÃO SEI QUAL ERA O ANTIGO) 
-    std::copy(m_data, m_data + m_end, this->m_data); //QUERO COPIAR O ARRAY ANTIGO PRA ESSE NOVO COM MAIS CAPACIDADE, MAS NÃO SEI ACESSAR O ARRAY ANTIGO
-    
+
   }
   void shrink_to_fit();
 
@@ -136,8 +200,8 @@ template <typename T> class vector {
   const_reference front() const;
   reference back();
   reference front();
-  const_reference operator[](size_type idx) const {}
-  reference operator[](size_type idx) {}
+  const_reference operator[](size_type idx) const {return m_data[idx];}
+  reference operator[](size_type idx) {return m_data[idx];}
   const_reference at(size_type) const;
   reference at(size_type);
   pointer data();
