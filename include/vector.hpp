@@ -38,17 +38,13 @@ template <typename T> class vector {
   using const_reference = const T &; //!< Const ref to a value in the container.
 
   private:
-  [[nodiscard]] bool full() const;
+  [[nodiscard]] bool full() const {return m_end == m_capacity;};
 
   T* m_data;             //!< Área de armazenamento.
   size_type m_capacity;  //!< Capacidade do array.
   size_type m_end;       //!< Marca o final do vetor ou indica a quantidade de elementos.
-  T *m_storage;          //!< The list's data storage area.
 
   public:
-
-  //!< The ordered map that relate the type T and his default constructor
-  //std::unordered_map<T, auto> <----- NÃO SEI COMO FAZER ESSA MAP PQ DEPENDE DO TIPO T
 
   //!< The iterator, instantiated from a template class.
   class iterator {
@@ -90,7 +86,8 @@ template <typename T> class vector {
   };
 
   //!< The const_iterator, instantiated from a template class.
-  class const_iterator {};
+  class const_iterator {
+  };
 
   //=== [I] SPECIAL MEMBERS (6 OF THEM)
   vector(){
@@ -110,37 +107,40 @@ template <typename T> class vector {
 
   virtual ~vector() {delete[] m_data;}
 
+  vector(const std::initializer_list<T> &il) {
+    m_capacity = il.size();
+    m_end = il.size();
+    m_data = new T[m_capacity];
+    size_t i = 0;
+    for (const auto& value : il) {
+        m_data[i++] = value;
+    }
+  }
+
   vector(const vector& other){
-    
-    if (other.capacity() <= 0){
-      m_data = new T[0];
-      m_capacity = 0;
-      m_end = 0;
-    }
-    else{
-      m_data = new T[other.capacity()];
-      m_capacity = other.m_capacity;
-      m_end = other.m_end;
-      std::copy(other.m_data, other.m_data + other.m_end, this->m_data);
-    }
-
+    m_data = new T[other.capacity()];
+    m_capacity = other.m_capacity;
+    m_end = other.m_end;
+    std::copy(other.m_data, other.m_data + other.m_end, this->m_data);
   };
-
-  vector(const std::initializer_list<T> &il) {}
 
   template <typename InputItr> vector(InputItr first, InputItr last){
     size_type len = std::distance(first, last);
+    
     m_data = new T[len];
     m_capacity = len;
-    m_end = 0;
-    while (m_end != len){
-      m_data[m_end] = first;
-      first++;
-      m_end++;
-    }
-  };
+    std::copy(first, last, m_data);
+    m_end = len;
+  }
 
-  vector &operator=(const vector &);
+  vector &operator=(const vector& other){
+    this->reserve(other.capacity());
+    m_data = new T[other.capacity()];
+    m_capacity = other.m_capacity;
+    m_end = other.m_end;
+    std::copy(other.m_data, other.m_data + other.m_end, this->m_data);
+    return *this;
+  };
 
   //=== [II] ITERATORS
   iterator begin() { return iterator{ &m_data[0] }; }
@@ -154,7 +154,12 @@ template <typename T> class vector {
   [[nodiscard]] bool empty() const {return m_end == 0;};
 
   // [IV] Modifiers
-  void clear();
+  void clear(){
+    m_end = 0;
+    m_data = nullptr;
+
+    
+  };
   void push_front(const_reference);
   void push_back(const_reference);
   void pop_back();
@@ -173,13 +178,13 @@ template <typename T> class vector {
                   const std::initializer_list<value_type> &ilist);
 
   void reserve(size_type new_cap){
-    /*if (new_cap > m_capacity){
-      auto aux = m_data;
+    if (new_cap > this->m_capacity){
+      T* aux = m_data;
       m_data = new T[new_cap];
       m_capacity = new_cap;
       std::copy(aux, aux + m_end, this->m_data); 
       delete[] aux;
-    }*/
+    }
 
 
   }
@@ -215,7 +220,7 @@ template <typename T> class vector {
       if (i == vec.m_end) {
         os << "| ";
       }
-      os << vec.m_storage[i] << " ";
+      os << vec.m_data[i] << " ";
     }
     os << "}, m_end=" << vec.m_end << ", m_capacity=" << vec.m_capacity;
     return os;
@@ -228,7 +233,7 @@ template <typename T> class vector {
     // Swap each member of the class.
     swap(first.m_end, second.m_end);
     swap(first.m_capacity, second.m_capacity);
-    swap(first.m_storage, second.m_storage);
+    swap(first.m_data, second.m_data);
   }
 
 

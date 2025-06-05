@@ -27,7 +27,7 @@
 // Ctro that receives a list of values as its initial value.
 #define LIST_CTRO NO
 // Ctro that receives a range of values as its initial value.
-#define CTRO_RANGE YES
+#define CTRO_RANGE NO
 // Copy Ctro: creates a vector based on another passed in as argument.
 #define CTRO_COPY NO
 // Assign operator, as in vec1 = vec2;
