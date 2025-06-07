@@ -32,9 +32,9 @@
 // Post-increment operator. it++
 #define POST_INC NO
 // Pre-decrement operator. --it
-#define PRE_DEC NO
+#define PRE_DEC YES
 // Post-decrement operator. it--
-#define POST_DEC NO
+#define POST_DEC YES
 // Dreference operator. *it
 #define DEREFERENCE NO
 // Differentre between iterators. it1 - it2

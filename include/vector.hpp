@@ -9,9 +9,9 @@
 #include <unordered_map>
 #include <cstdlib>
 #include <iostream>         // std::cout, std::endl
-#include <iterator> // std::advance, std::begin(), std::end(), std::ostream_iterator
-#include <limits> // std::numeric_limits<T>
-#include <memory> // std::unique_ptr
+#include <iterator>         // std::advance, std::begin(), std::end(), std::ostream_iterator
+#include <limits>           // std::numeric_limits<T>
+#include <memory>           // std::unique_ptr
 #include <vector>
 
 /// Sequence container namespace.
@@ -52,9 +52,10 @@ template <typename T> class vector {
     using iterator_category = std::random_access_iterator_tag;
     using size_type = unsigned long;   //!< The size type.
     using value_type = T;              //!< The value type.
-    using pointer = value_type *;      //!< Pointer to a value in the container.
-    using reference = value_type &;    //!< Reference to a value in the container.
+    using pointer = value_type*;      //!< Pointer to a value in the container.
+    using reference = value_type&;    //!< Reference to a value in the container.
     using const_reference = const T &; //!< Const ref to a value in the container.
+    using const_pointer = const value_type*; //!< Const pointer to a value in the container.
 
     private:
     T* m_ptr;
@@ -64,14 +65,14 @@ template <typename T> class vector {
 
 
     //Acess Operator
-    reference operator*(){ return m_ptr; }
+    reference operator*(){ return *m_ptr; }
 
     //Assignment Operator
-    reference&operator=(const iterator&) = default;
+    constexpr iterator& operator=(const iterator&) = default;
 
     /// As in: ++it;
     iterator& operator++() {
-      m_ptr++;
+      ++m_ptr;
       return *this;
     }
     /// As in: it++;
@@ -81,21 +82,83 @@ template <typename T> class vector {
       return temp;
     }
 
+    iterator operator--() {
+      --m_ptr;
+      return *this;
+    }
+
+    iterator operator--(int) {
+      iterator temp{ *this };
+      m_ptr--;
+      return temp;
+    }
+
     //Comparation Operator
     bool operator==(const iterator& other) const { return (m_ptr == other.m_ptr); }
+    bool operator!=(const iterator& other) const { return (m_ptr != other.m_ptr); } //needed for the end function to work
 
   };
 
   //!< The const_iterator, instantiated from a template class.
-  class const_iterator {
+  class const_iterator { //must not allow modification of the pointed element
+    using iterator_category = std::random_access_iterator_tag;
+    using size_type = unsigned long;   //!< The size type.
+    using value_type = T;              //!< The value type.
+    using pointer = value_type *;      //!< Pointer to a value in the container.
+    using reference = value_type &;    //!< Reference to a value in the container.
+    using const_reference = const value_type&; //!< Const ref to a value in the container.
+    using const_pointer = const value_type*; //!< Const pointer to a value in the container.
+
+    private:
+    const T* m_ptr;
+
+    public:
+    explicit const_iterator(const T* ptr = nullptr) : m_ptr {ptr}{ } //explicit key to ensure that there are no automatic conversions from pointers to const_iterator objects
+
+
+    //Only-Reading Acess Operator
+    const_reference operator*() const { return *m_ptr; }
+    //!const_pointer operator->() const { return m_ptr; }
+
+    //Assignment Operator
+    constexpr const_iterator& operator=(const const_iterator&) = default;
+
+    /// As in: ++it;
+    const_iterator& operator++() {
+      ++m_ptr;
+      return *this;
+    }
+    /// As in: it++;
+    const_iterator operator++(int) {
+      const_iterator temp{ *this };
+      m_ptr++;
+      return temp;
+    }
+
+    const_iterator operator--() {
+      --m_ptr;
+      return *this;
+    }
+
+    const_iterator operator--(int) {
+      const_iterator temp{ *this };
+      m_ptr--;
+      return temp;
+    }
+
+    //Comparation Operator
+    bool operator==(const const_iterator& other) const { return (m_ptr == other.m_ptr); }
+    bool operator!=(const const_iterator& other) const { return (m_ptr != other.m_ptr); } //needed for the end function to work
+
   };
 
   //=== [I] SPECIAL MEMBERS (6 OF THEM)
-  vector(){
+  vector(){ //constructor that creates empty vector with zero capacity
     m_data = new T[0];
     m_capacity = 0;
     m_end = 0;
   }
+
   explicit vector(size_type cp) {
     m_data = new T[cp];
     m_capacity = cp;
@@ -144,10 +207,12 @@ template <typename T> class vector {
   };
 
   //=== [II] ITERATORS
-  iterator begin() { return iterator{ &m_data[0] }; }
+  iterator begin() { return iterator{ &m_data[0] }; } //returns the pointer to the first element of the array
   iterator end() { return iterator{ m_data + m_end }; }
+  vector-functions
   const_iterator cbegin() const {return iterator{&m_data[0]};}; 
   const_iterator cend() const {return iterator{m_data + m_end};};
+
 
   // [III] Capacity
   [[nodiscard]] size_type size() const {return m_end;};
