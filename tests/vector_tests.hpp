@@ -39,7 +39,7 @@
 // Clear method
 #define CLEAR NO
 // Push back method
-#define PUSH_BACK YES
+#define PUSH_BACK NO
 // Pop back method
 #define POP_BACK NO
 // Reference front, as in vec.front() = 3;

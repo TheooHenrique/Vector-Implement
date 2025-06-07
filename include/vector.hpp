@@ -12,6 +12,7 @@
 #include <iterator>         // std::advance, std::begin(), std::end(), std::ostream_iterator
 #include <limits>           // std::numeric_limits<T>
 #include <memory>           // std::unique_ptr
+#include <stdexcept>
 #include <vector>
 
 /// Sequence container namespace.
@@ -49,13 +50,16 @@ template <typename T> class vector {
 
   //!< The iterator, instantiated from a template class.
   class iterator {
+    public:
     using iterator_category = std::random_access_iterator_tag;
     using size_type = unsigned long;   //!< The size type.
+    using difference_type = long int;  //! The difference type
     using value_type = T;              //!< The value type.
     using pointer = value_type*;      //!< Pointer to a value in the container.
     using reference = value_type&;    //!< Reference to a value in the container.
     using const_reference = const T &; //!< Const ref to a value in the container.
     using const_pointer = const value_type*; //!< Const pointer to a value in the container.
+    
 
     private:
     T* m_ptr;
@@ -93,15 +97,31 @@ template <typename T> class vector {
       return temp;
     }
 
+    //Calculating Operators
+    difference_type operator-(iterator& other){ return {this->m_ptr - other.m_ptr};}
+    
+    //Offset Options
+    friend iterator operator+(int n, iterator it){return it.m_ptr + n;}
+    friend iterator operator+(iterator it, int n){return it.m_ptr + n;}
+    friend iterator operator-(iterator it, int n){return it.m_ptr - n;}
+    iterator operator+=(int n){ this->m_ptr += n; return *this;}
+    iterator operator-=(int n){ this->m_ptr -= n; return *this;}
+
     //Comparation Operator
     bool operator==(const iterator& other) const { return (m_ptr == other.m_ptr); }
     bool operator!=(const iterator& other) const { return (m_ptr != other.m_ptr); } //needed for the end function to work
+    bool operator<(const iterator& other) const {return (m_ptr < other.m_ptr);}
+    bool operator>(const iterator& other) const {return (m_ptr > other.m_ptr);}
+    bool operator<=(const iterator& other) const {return (m_ptr <= other.m_ptr);}
+    bool operator>=(const iterator& other) const {return (m_ptr >= other.m_ptr);}
 
   };
 
   //!< The const_iterator, instantiated from a template class.
   class const_iterator { //must not allow modification of the pointed element
+    public:
     using iterator_category = std::random_access_iterator_tag;
+    using difference_type = long int;
     using size_type = unsigned long;   //!< The size type.
     using value_type = T;              //!< The value type.
     using pointer = value_type *;      //!< Pointer to a value in the container.
@@ -189,8 +209,8 @@ template <typename T> class vector {
   };
 
   template <typename InputItr> vector(InputItr first, InputItr last){
-    size_type len = std::distance(first, last);
     
+    auto len = last - first;
     m_data = new T[len];
     m_capacity = len;
     std::copy(first, last, m_data);
@@ -209,9 +229,10 @@ template <typename T> class vector {
   //=== [II] ITERATORS
   iterator begin() { return iterator{ &m_data[0] }; } //returns the pointer to the first element of the array
   iterator end() { return iterator{ m_data + m_end }; }
-  vector-functions
   const_iterator cbegin() const {return iterator{&m_data[0]};}; 
   const_iterator cend() const {return iterator{m_data + m_end};};
+
+
 
 
   // [III] Capacity
@@ -265,7 +286,7 @@ template <typename T> class vector {
 
 
   }
-  void shrink_to_fit();
+  void shrink_to_fit(){ this->m_capacity = this->m_end;};
 
   void assign(size_type count, const_reference value){
     for (size_type i = 0; i < this->m_end; ++i) {
@@ -292,18 +313,28 @@ template <typename T> class vector {
   iterator erase(iterator first, iterator last);
   iterator erase(const_iterator first, const_iterator last);
 
-  iterator erase(const_iterator pos);
-  iterator erase(iterator pos);
+  iterator erase(const_iterator pos){};
+  iterator erase(iterator pos){
+    m_end[pos].~T();
+    return ++pos;
+  };
 
   // [V] Element access
-  const_reference back() const;
+  const_reference back() const {return m_data[m_end - 1];};
   const_reference front() const {return m_data[0];};
-  reference back();
+  reference back(){return m_data[m_end - 1];};
   reference front() {return m_data[0];};
   const_reference operator[](size_type idx) const {return m_data[idx];}
   reference operator[](size_type idx) {return m_data[idx];}
-  const_reference at(size_type) const;
-  reference at(size_type);
+
+  const_reference at(size_type pos) const{
+    if (pos < 0 || pos >= m_end){throw std::out_of_range("Value not in list range!");}
+    return m_data[pos];};
+
+  reference at(size_type pos){
+    if (pos < 0 || pos >= m_end){throw std::out_of_range("Value not in list range!");}
+    return m_data[pos];};
+
   pointer data();
   const_reference data() const;
 
@@ -336,8 +367,25 @@ template <typename T> class vector {
 };
 
 // [VI] Operators
-template <typename T> bool operator==(const vector<T> &, const vector<T> &);
-template <typename T> bool operator!=(const vector<T> &, const vector<T> &);
+template <typename T> bool operator==(const vector<T> & lhs, const vector<T> & rhs){
+  if (lhs.size() == rhs.size()){
+    for(size_t i = 0; i < lhs.size() ; ++i){
+      if (lhs[i] != rhs[i]) return false;
+    }
+    return true;
+  }
+  return false;
+};
+
+template <typename T> bool operator!=(const vector<T> & lhs, const vector<T> & rhs){
+    if (lhs.size() == rhs.size()){
+    for(size_t i = 0; i < lhs.size() ; ++i){
+      if (lhs[i] != rhs[i]) return true;
+    }
+    return false;
+  }
+  return true;
+};
 
 } // namespace sc.
 
