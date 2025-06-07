@@ -98,7 +98,7 @@ template <typename T> class vector {
     }
 
     //Calculating Operators
-    difference_type operator-(iterator& other){ return {this->m_ptr - other.m_ptr};}
+    difference_type operator-(const iterator& other){ return {this->m_ptr - other.m_ptr};}
     
     //Offset Options
     friend iterator operator+(int n, iterator it){return it.m_ptr + n;}
@@ -263,20 +263,108 @@ template <typename T> class vector {
   };
   void pop_front();
 
-  iterator insert(iterator pos, const_reference value);
-  iterator insert(const_iterator pos, const_reference value);
+  iterator insert(iterator pos, const_reference value){
+    size_type pos_idx = pos - this->begin();
+
+    if (this->full()) {
+        this->reserve(2 * this->m_capacity);
+        pos = this->begin() + pos_idx; }
+    while (pos_idx >= this->m_capacity) {
+        this->reserve(2 * this->m_capacity);
+        pos = this->begin() + pos_idx;}
+
+    if (pos_idx < this->m_end) { 
+        std::copy_backward(this->begin() + pos_idx, this->end(), this->end() + 1);
+        this->m_end++; 
+        *(this->begin() + pos_idx) = value; }
+    else {
+        std::fill(this->begin() + this->m_end, this->begin() + pos_idx, T{});
+        this->m_end = pos_idx + 1; 
+        *(this->begin() + pos_idx) = value; }
+
+
+    return pos;
+
+  };
+  iterator insert(const_iterator pos, const_reference value){
+    size_type pos_idx = pos - this->begin();
+
+    if (this->full()) {
+        this->reserve(2 * this->m_capacity);
+        pos = this->begin() + pos_idx; }
+    while (pos_idx >= this->m_capacity) {
+        this->reserve(2 * this->m_capacity);
+        pos = this->begin() + pos_idx;}
+
+    if (pos_idx < this->m_end) { 
+        std::copy_backward(this->begin() + pos_idx, this->end(), this->end() + 1);
+        this->m_end++; 
+        *(this->begin() + pos_idx) = value; }
+    else {
+        std::fill(this->begin() + this->m_end, this->begin() + pos_idx, T{});
+        this->m_end = pos_idx + 1; 
+        *(this->begin() + pos_idx) = value; }
+
+    return pos;
+  };
 
   template <typename InputItr>
-  iterator insert(iterator pos, InputItr first, InputItr last);
-  template <typename InputItr>
-  iterator insert(const_iterator pos, InputItr first, InputItr last);
+  iterator insert(iterator pos, InputItr first, InputItr last){
+    size_type pos_idx = pos - this->begin();
+    size_type len  = last - first;
+    size_type required_size = m_end + len;
 
-  iterator insert(iterator pos, const std::initializer_list<value_type> &ilist);
+    //Treat Memory Error (Reserve the biggest betwen m_capacity and required_size)
+    if (required_size > this->m_capacity) {
+    size_type new_capacity = std::max(2 * this->m_capacity, required_size);
+    this->reserve(new_capacity);
+    pos = this->begin() + pos_idx;
+  }
+
+  //The two cases
+    if (pos_idx < this->m_end) { 
+      std::copy_backward(this->begin() + pos_idx, this->end(), this->end() + len);
+      std::copy(first, last, this->begin() + pos_idx); }
+    else {
+      std::fill(this->begin() + this->m_end, this->begin() + pos_idx, T{});
+      std::copy(first, last, this->begin() + pos_idx); }
+    this->m_end += len; 
+    return pos;
+
+  }
+  template <typename InputItr>
+  iterator insert(const_iterator pos, InputItr first, InputItr last){
+    size_type pos_idx = pos - this->begin();
+    size_type len  = last - first;
+    size_type required_size = m_end + len;
+
+    //Treat Memory Error (Reserve the biggest betwen m_capacity and required_size)
+    if (required_size > this->m_capacity) {
+    size_type new_capacity = std::max(2 * this->m_capacity, required_size);
+    this->reserve(new_capacity);
+    pos = this->begin() + pos_idx;
+  }
+
+  //The two cases
+    if (pos_idx < this->m_end) { 
+      std::copy_backward(this->begin() + pos_idx, this->end(), this->end() + len);
+      std::copy(first, last, this->begin() + pos_idx); }
+    else {
+      std::fill(this->begin() + this->m_end, this->begin() + pos_idx, T{});
+      std::copy(first, last, this->begin() + pos_idx); }
+    this->m_end += len; 
+    return pos;
+  };
+
+  iterator insert(iterator pos, const std::initializer_list<value_type> &ilist){
+    
+  };
   iterator insert(const_iterator pos,
                   const std::initializer_list<value_type> &ilist);
 
   void reserve(size_type new_cap){
-    if (new_cap > this->m_capacity){
+    if (this->m_capacity == 0){ reserve(10);}
+    else if (new_cap > this->m_capacity){
       T* aux = m_data;
       m_data = new T[new_cap];
       m_capacity = new_cap;
