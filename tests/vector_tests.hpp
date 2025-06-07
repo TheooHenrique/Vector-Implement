@@ -39,7 +39,7 @@
 // Clear method
 #define CLEAR NO
 // Push back method
-#define PUSH_BACK NO
+#define PUSH_BACK YES
 // Pop back method
 #define POP_BACK NO
 // Reference front, as in vec.front() = 3;
@@ -280,13 +280,13 @@ void run_regular_vector_tests(const std::vector<T>& values, const std::vector<T>
     which_lib::vector<T> vec;
 
     EXPECT_TRUE(vec.empty());
-    for (auto i{ 0 }; i < std::size(values); ++i)
+    for (auto i{ 0U }; i < std::size(values); ++i)
       vec.push_back(values[i]);
     EXPECT_FALSE(vec.empty());
     EXPECT_EQ(vec.size(), std::size(values));
 
     // Checking if the vales are right.
-    for (auto i{ 0 }; i < std::size(values); ++i)
+    for (auto i{ 0U }; i < std::size(values); ++i)
       EXPECT_EQ(values[i], vec[i]);
 
     // Remove all elements.
@@ -294,13 +294,13 @@ void run_regular_vector_tests(const std::vector<T>& values, const std::vector<T>
     EXPECT_TRUE(vec.empty());
 
     // Insert again.
-    for (auto i{ 0 }; i < std::size(values); ++i)
+    for (auto i{ 0U }; i < std::size(values); ++i)
       vec.push_back(values[i]);
     EXPECT_FALSE(vec.empty());
     EXPECT_EQ(vec.size(), std::size(values));
 
     // Checking if the vales are right.
-    for (auto i{ 0 }; i < std::size(values); ++i)
+    for (auto i{ 0U }; i < std::size(values); ++i)
       EXPECT_EQ(values[i], vec[i]);
   }
 #endif

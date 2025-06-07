@@ -7,6 +7,7 @@
 #include <cstddef>          // std::size_t
 #include <initializer_list> // std::initializer_list
 #include <unordered_map>
+#include <cstdlib>
 #include <iostream>         // std::cout, std::endl
 #include <iterator>         // std::advance, std::begin(), std::end(), std::ostream_iterator
 #include <limits>           // std::numeric_limits<T>
@@ -208,8 +209,10 @@ template <typename T> class vector {
   //=== [II] ITERATORS
   iterator begin() { return iterator{ &m_data[0] }; } //returns the pointer to the first element of the array
   iterator end() { return iterator{ m_data + m_end }; }
-  const_iterator cbegin() const { return const_iterator{ &m_data[0] }; } //&m_data[0] == m_data btw
-  const_iterator cend() const { return const_iterator{ m_data + m_end }; }
+  vector-functions
+  const_iterator cbegin() const {return iterator{&m_data[0]};}; 
+  const_iterator cend() const {return iterator{m_data + m_end};};
+
 
   // [III] Capacity
   [[nodiscard]] size_type size() const {return m_end;};
@@ -220,12 +223,23 @@ template <typename T> class vector {
   void clear(){
     m_end = 0;
     m_data = nullptr;
-
-    
   };
-  void push_front(const_reference);
-  void push_back(const_reference);
-  void pop_back();
+  void push_front(const_reference value){
+  };
+  void push_back(const_reference value){
+    if (this->capacity() == 0) this->reserve(10);
+    else{
+      this->reserve(m_capacity*2);
+    }
+    this->m_data[m_end] = value;
+    this->m_end++;
+  };
+  void pop_back(){
+    if (m_end > 0){
+      this->m_end = m_end - 1;
+      this->m_data[m_end].~T(); //Destroy the removed target
+    }
+  };
   void pop_front();
 
   iterator insert(iterator pos, const_reference value);
@@ -253,7 +267,25 @@ template <typename T> class vector {
   }
   void shrink_to_fit();
 
-  void assign(size_type count, const_reference value);
+  void assign(size_type count, const_reference value){
+    for (size_type i = 0; i < this->m_end; ++i) {
+      m_data[i].~T(); //Destroy every possible object in range
+    }
+    //Case the inputed value is bigger than the capacity, alloc new memory
+    if (m_capacity < count) {
+      if (m_data != nullptr) {
+        delete[] m_data;
+      }
+      m_data = new T[count];
+      m_capacity = count;
+    }
+
+    for (size_type i = 0; i < count ; ++i){//Assign values
+      this->m_data[i] = value;
+    }
+    m_end = count;
+  };
+
   void assign(const std::initializer_list<T> &ilist);
   template <typename InputItr> void assign(InputItr first, InputItr last);
 
@@ -265,9 +297,9 @@ template <typename T> class vector {
 
   // [V] Element access
   const_reference back() const;
-  const_reference front() const;
+  const_reference front() const {return m_data[0];};
   reference back();
-  reference front();
+  reference front() {return m_data[0];};
   const_reference operator[](size_type idx) const {return m_data[idx];}
   reference operator[](size_type idx) {return m_data[idx];}
   const_reference at(size_type) const;
