@@ -74,7 +74,7 @@
 // Insert a single values before pos
 #define INSERT_SINGLE_VALUE NO
 // Insert a range of elements before pos
-#define INSERT_RANGE YES
+#define INSERT_RANGE NO
 // Insert a initializer list of elements before pos
 #define INSERT_INITIALIZER NO
 // Erase a range of elements begining at pos
