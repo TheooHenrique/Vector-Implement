@@ -4,6 +4,7 @@
 
 #include "test_manager.hpp"
 #include "vector_tests.hpp"
+//#include "iterator_tests.cpp"
 
 #define which_lib sc
 // To run tests with the STL's vector, uncomment the line below.

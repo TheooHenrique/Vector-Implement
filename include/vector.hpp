@@ -354,13 +354,15 @@ template <typename T> class vector {
       std::copy(first, last, this->begin() + pos_idx); }
     this->m_end += len; 
     return pos;
-  };
+  }
 
   iterator insert(iterator pos, const std::initializer_list<value_type> &ilist){
-    
+    return insert(pos, ilist.begin(), ilist.end());
   };
-  iterator insert(const_iterator pos,
-                  const std::initializer_list<value_type> &ilist);
+
+  iterator insert(const_iterator pos, const std::initializer_list<value_type> &ilist) {
+    return insert(pos, ilist.begin(), ilist.end());
+  };
 
   void reserve(size_type new_cap){
     if (this->m_capacity == 0){ reserve(10);}
@@ -398,14 +400,97 @@ template <typename T> class vector {
   void assign(const std::initializer_list<T> &ilist);
   template <typename InputItr> void assign(InputItr first, InputItr last);
 
-  iterator erase(iterator first, iterator last);
-  iterator erase(const_iterator first, const_iterator last);
+  iterator erase(iterator first, iterator last) {
+    if (first < begin() || last > end() || first > last) {
+      throw std::out_of_range("Iterator is out of range");
+    }
 
-  iterator erase(const_iterator pos){};
-  iterator erase(iterator pos){
-    m_end[pos].~T();
-    return ++pos;
+    size_type start_index { static_cast<size_type>(first - begin()) };
+    size_type end_index { static_cast<size_type>(last - begin()) }; 
+    
+    for (size_type i { start_index }; i < end_index; ++i) {
+        m_data[i].~T(); // destroy each object
+    }
+
+    size_type num_erased { end_index - start_index };
+
+    for (size_type i { end_index }; i < m_end; ++i) {
+      m_data[i - num_erased] = std::move(m_data[i]);
+    }
+
+    m_end -= num_erased;
+
+    return begin() + start_index;
   };
+  iterator erase(const_iterator first, const_iterator last) {
+    if (first < cbegin() || last > cend() || first > last) {
+      throw std::out_of_range("Iterator is out of range");
+    }
+
+    size_type start_index { static_cast<size_type>(first - cbegin()) };
+    size_type end_index { static_cast<size_type>(last - cbegin()) }; 
+    
+    for (size_type i { start_index }; i < end_index; ++i) {
+        m_data[i].~T(); // destroy each object
+    }
+
+    size_type num_erased { end_index - start_index };
+
+    for (size_type i { end_index }; i < m_end; ++i) {
+      m_data[i - num_erased] = std::move(m_data[i]);
+    }
+
+    m_end -= num_erased;
+
+    return begin() + start_index;
+  };
+
+  iterator erase(const_iterator pos){
+    if (pos < cbegin() || pos >= cend()) { //to ensure that pos is inside the vector
+      throw std::out_of_range("Iterator is out of range.");
+    }
+
+    typename iterator::difference_type diff { pos - cbegin() }; //difference with sign
+
+    if (diff < 0 || static_cast<size_type>(diff) >= m_end) {
+      throw std::out_of_range("Iterator is out of range");
+    }
+
+    size_type index { static_cast<size_type>(diff) }; //converts diff, which is difference_type, to size_type
+
+    m_data[index].~T(); //destroys
+
+    for (size_type i = index; i < m_end - 1; ++i) {
+      m_data[i] = std::move(m_data[i + 1]);
+    }
+
+    --m_end;
+
+    return begin() + index;
+  };
+  iterator erase(iterator pos){
+    if (pos < begin() || pos >= end()) { //to ensure that pos is inside the vector
+      throw std::out_of_range("Iterator is out of range.");
+    }
+
+    typename iterator::difference_type diff { pos - begin() }; //difference with sign
+
+    if (diff < 0 || static_cast<size_type>(diff) >= m_end) {
+      throw std::out_of_range("Iterator is out of range");
+    }
+
+    size_type index { static_cast<size_type>(diff) }; //converts diff, which is difference_type, to size_type
+
+    m_data[index].~T(); //destroys
+
+    for (size_type i = index; i < m_end - 1; ++i) {
+      m_data[i] = std::move(m_data[i + 1]);
+    }
+
+    --m_end;
+
+    return begin() + index;
+  }
 
   // [V] Element access
   const_reference back() const {return m_data[m_end - 1];};
