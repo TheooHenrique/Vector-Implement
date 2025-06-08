@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.28.3)
+cmake_minimum_required(VERSION 3.22.1)
 project (VectorProject VERSION 1.0.0 LANGUAGES CXX )
 
 #=== CREATING COMPILING DATABASE ===#

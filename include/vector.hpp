@@ -217,10 +217,10 @@ template <typename T> class vector {
     m_end = len;
   }
 
-  vector &operator=(const vector& other){
+  vector& operator=(const vector& other){
     this->reserve(other.capacity());
     m_data = new T[other.capacity()];
-    m_capacity = other.m_capacity;
+    m_capacity = other.capacity();
     m_end = other.m_end;
     std::copy(other.m_data, other.m_data + other.m_end, this->m_data);
     return *this;
@@ -310,6 +310,7 @@ template <typename T> class vector {
 
   template <typename InputItr>
   iterator insert(iterator pos, InputItr first, InputItr last){
+    
     size_type pos_idx = pos - this->begin();
     size_type len  = last - first;
     size_type required_size = m_end + len;
@@ -324,9 +325,11 @@ template <typename T> class vector {
   //The two cases
     if (pos_idx < this->m_end) { 
       std::copy_backward(this->begin() + pos_idx, this->end(), this->end() + len);
+      std::destroy(this->begin() + pos_idx, this->end());
       std::copy(first, last, this->begin() + pos_idx); }
     else {
       std::fill(this->begin() + this->m_end, this->begin() + pos_idx, T{});
+      
       std::copy(first, last, this->begin() + pos_idx); }
     this->m_end += len; 
     return pos;
@@ -365,15 +368,13 @@ template <typename T> class vector {
   };
 
   void reserve(size_type new_cap){
-    if (this->m_capacity == 0){ reserve(10);}
-    else if (new_cap > this->m_capacity){
+    if (new_cap > this->m_capacity){
       T* aux = m_data;
       m_data = new T[new_cap];
       m_capacity = new_cap;
       std::copy(aux, aux + m_end, this->m_data); 
       delete[] aux;
     }
-
 
   }
   void shrink_to_fit(){ this->m_capacity = this->m_end;};
@@ -384,13 +385,10 @@ template <typename T> class vector {
     }
     //Case the inputed value is bigger than the capacity, alloc new memory
     if (m_capacity < count) {
-      if (m_data != nullptr) {
-        delete[] m_data;
-      }
+      if (m_data != nullptr) { delete[] m_data; }
       m_data = new T[count];
       m_capacity = count;
     }
-
     for (size_type i = 0; i < count ; ++i){//Assign values
       this->m_data[i] = value;
     }
