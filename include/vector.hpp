@@ -7,13 +7,22 @@
 #include <cstddef>          // std::size_t
 #include <initializer_list> // std::initializer_list
 #include <unordered_map>
-#include <cstdlib>
+#include <cstdlib>          
 #include <iostream>         // std::cout, std::endl
 #include <iterator>         // std::advance, std::begin(), std::end(), std::ostream_iterator
 #include <limits>           // std::numeric_limits<T>
-#include <memory>           // std::unique_ptr
-#include <stdexcept>
+#include <memory>           // std::unique_ptr, std::destroy
+#include <stdexcept>        // std::out_of_range
 #include <vector>
+
+/*!
+ * @file vector.hpp
+ * @description
+ * This program implements a `sc::vector` sequence container
+ * @author	Haniel Lucas Machado Rocha
+ * @author  Theo Henrique da Silva Borges
+ * @date	June, 10th 2025.
+ */
 
 /// Sequence container namespace.
 namespace sc {
@@ -31,7 +40,7 @@ namespace sc {
  */
 template <typename T> class vector {
 
-  //=== Aliases
+  //=== Public Aliases
   public:
   using size_type = unsigned long;   //!< The size type.
   using value_type = T;              //!< The value type.
@@ -39,7 +48,13 @@ template <typename T> class vector {
   using reference = value_type &;    //!< Reference to a value in the container.
   using const_reference = const T &; //!< Const ref to a value in the container.
 
+  //=== Private members ===
   private:
+
+  /**
+   * @brief Checks if the vector has reached its maximum capacity.
+   * @return `true` if size is equal to capacity, `false` otherwise.
+   */
   [[nodiscard]] bool full() const {return m_end == m_capacity;};
 
   T* m_data;             //!< Área de armazenamento.
@@ -48,9 +63,14 @@ template <typename T> class vector {
 
   public:
 
-  //!< The iterator, instantiated from a template class.
+  /**
+   * @class iterator
+   * @brief A random access iterator that allows reading and writing the elements of the vector.
+   */
   class iterator {
     public:
+
+    //=== Iterator Aliases ===
     using iterator_category = std::random_access_iterator_tag;
     using size_type = unsigned long;   //!< The size type.
     using difference_type = long int;  //! The difference type
@@ -62,52 +82,60 @@ template <typename T> class vector {
     
 
     private:
-    T* m_ptr;
+    T* m_ptr; //!< The raw pointer to the vector element.
 
     public:
+    /**
+     * @brief Constructs an iterator
+     * @param ptr The pointer to initialize the iterator.
+     */
     iterator(T* ptr = nullptr) : m_ptr {ptr}{ }
 
 
-    //Acess Operator
+    //=== Access Operator ===
     reference operator*(){ return *m_ptr; }
 
-    //Assignment Operator
+    //=== Assignment Operator ===
     constexpr iterator& operator=(const iterator&) = default;
 
-    /// As in: ++it;
+    /// Prefix increment (++it)
     iterator& operator++() {
       ++m_ptr;
       return *this;
     }
-    /// As in: it++;
+
+    /// Postfix increment (it++)
     iterator operator++(int) {
       iterator temp{ *this };
       m_ptr++;
       return temp;
     }
 
+    /// Prefix decrement (--it)
     iterator operator--() {
       --m_ptr;
       return *this;
     }
 
+    /// Postfix decrement (it--)
     iterator operator--(int) {
       iterator temp{ *this };
       m_ptr--;
       return temp;
     }
 
-    //Calculating Operators
+
+    //=== Calculating Operators ===
     difference_type operator-(const iterator& other){ return {this->m_ptr - other.m_ptr};}
     
-    //Offset Options
+    //=== Offset Options ===
     friend iterator operator+(int n, iterator it){return it.m_ptr + n;}
     friend iterator operator+(iterator it, int n){return it.m_ptr + n;}
     friend iterator operator-(iterator it, int n){return it.m_ptr - n;}
     iterator operator+=(int n){ this->m_ptr += n; return *this;}
     iterator operator-=(int n){ this->m_ptr -= n; return *this;}
 
-    //Comparation Operator
+    //=== Comparison Operators ===
     bool operator==(const iterator& other) const { return (m_ptr == other.m_ptr); }
     bool operator!=(const iterator& other) const { return (m_ptr != other.m_ptr); } //needed for the end function to work
     bool operator<(const iterator& other) const {return (m_ptr < other.m_ptr);}
@@ -117,8 +145,11 @@ template <typename T> class vector {
 
   };
 
-  //!< The const_iterator, instantiated from a template class.
-  class const_iterator { //must not allow modification of the pointed element
+  /**
+   * @class const_iterator
+   * @brief A random access iterator that allows reading (but not modifying) the elements of the vector.
+   */
+  class const_iterator {
     public:
     using iterator_category = std::random_access_iterator_tag;
     using difference_type = long int;
@@ -130,55 +161,69 @@ template <typename T> class vector {
     using const_pointer = const value_type*; //!< Const pointer to a value in the container.
 
     private:
-    const T* m_ptr;
+    const T* m_ptr; //!< The raw pointer to the vector element.
 
     public:
+    /**
+     * @brief Constructs a const_iterator.
+     * @param ptr The pointer to initialize the iterator.
+     */
     explicit const_iterator(const T* ptr = nullptr) : m_ptr {ptr}{ } //explicit key to ensure that there are no automatic conversions from pointers to const_iterator objects
 
 
-    //Only-Reading Acess Operator
+    //=== Only-Reading Acess Operator ===
     const_reference operator*() const { return *m_ptr; }
-    //!const_pointer operator->() const { return m_ptr; }
 
-    //Assignment Operator
+    //=== Assignment Operator ===
     constexpr const_iterator& operator=(const const_iterator&) = default;
 
-    /// As in: ++it;
+    /// Prefix increment (++it)
     const_iterator& operator++() {
       ++m_ptr;
       return *this;
     }
-    /// As in: it++;
+    /// Postfix increment (it++)
     const_iterator operator++(int) {
       const_iterator temp{ *this };
       m_ptr++;
       return temp;
     }
 
+    /// Prefix decrement (--it)
     const_iterator operator--() {
       --m_ptr;
       return *this;
     }
 
+    /// Prefix decrement (it--)
     const_iterator operator--(int) {
       const_iterator temp{ *this };
       m_ptr--;
       return temp;
     }
 
-    //Comparation Operator
+    //=== Comparison Operators ===
     bool operator==(const const_iterator& other) const { return (m_ptr == other.m_ptr); }
     bool operator!=(const const_iterator& other) const { return (m_ptr != other.m_ptr); } //needed for the end function to work
 
   };
 
   //=== [I] SPECIAL MEMBERS (6 OF THEM)
+
+
+  /**
+   * @brief Default constructor that creates an empty vector with zero capacity.
+   */
   vector(){ //constructor that creates empty vector with zero capacity
     m_data = new T[0];
     m_capacity = 0;
     m_end = 0;
   }
 
+  /**
+   * @brief Constructs a vector with a given capacity.
+   * @param cp The initial capacity of the vector.
+   */
   explicit vector(size_type cp) {
     m_data = new T[cp];
     m_capacity = cp;
@@ -189,8 +234,13 @@ template <typename T> class vector {
     }
   }
 
+  /// Destructor
   virtual ~vector() {delete[] m_data;}
 
+  /**
+   * @brief Constructs a vector from an initializer list.
+   * @param il The initializer list to copy elements from.
+   */
   vector(const std::initializer_list<T> &il) {
     m_capacity = il.size();
     m_end = il.size();
@@ -201,6 +251,10 @@ template <typename T> class vector {
     }
   }
 
+  /**
+   * @brief Copy constructor.
+   * @param other The vector to copy from.
+   */
   vector(const vector& other){
     m_data = new T[other.capacity()];
     m_capacity = other.m_capacity;
@@ -208,8 +262,13 @@ template <typename T> class vector {
     std::copy(other.m_data, other.m_data + other.m_end, this->m_data);
   };
 
+  /**
+   * @brief Constructs a vector from a range of elements.
+   * @tparam InputItr The iterator type.
+   * @param first Iterator to the first element in the range.
+   * @param last Iterator to one past the last element in the range.
+   */
   template <typename InputItr> vector(InputItr first, InputItr last){
-    
     auto len = last - first;
     m_data = new T[len];
     m_capacity = len;
@@ -217,6 +276,11 @@ template <typename T> class vector {
     m_end = len;
   }
 
+  /**
+   * @brief Copy assignment operator.
+   * @param other The vector to copy from.
+   * @return Reference to the assigned vector.
+   */
   vector& operator=(const vector& other){
     this->reserve(other.capacity());
     m_data = new T[other.capacity()];
@@ -227,26 +291,70 @@ template <typename T> class vector {
   };
 
   //=== [II] ITERATORS
-  iterator begin() { return iterator{ &m_data[0] }; } //returns the pointer to the first element of the array
+
+  /**
+   * @brief Returns an iterator to the first element.
+   * @return Iterator to the first element.
+   */
+  iterator begin() { return iterator{ &m_data[0] }; }
+
+  /**
+   * @brief Returns an iterator to one past the last element.
+   * @return Iterator to one past the last element.
+   */
   iterator end() { return iterator{ m_data + m_end }; }
+
+   /**
+   * @brief Returns a const_iterator to the first element.
+   * @return iterator to the first element.
+   */
   const_iterator cbegin() const {return iterator{&m_data[0]};}; 
+
+  /**
+   * @brief Returns a const_iterator to one past the last element.
+   * @return iterator to the first element.
+   */
   const_iterator cend() const {return iterator{m_data + m_end};};
 
 
-
-
   // [III] Capacity
+
+  /**
+   * @brief Returns the number of elements in the vector.
+   * @return The number of elements.
+   */
   [[nodiscard]] size_type size() const {return m_end;};
+
+  /**
+   * @brief Returns the capacity of the vector.
+   * @return The capacity.
+   */
   [[nodiscard]] size_type capacity() const {return m_capacity;};
+
+  /**
+   * @brief Checks if the vector is empty.
+   * @return `true` if empty, `false` otherwise.
+   */
   [[nodiscard]] bool empty() const {return m_end == 0;};
 
+
   // [IV] Modifiers
+
+  /**
+   * @brief Clears the contents of the vector.
+   */
   void clear(){
     m_end = 0;
     m_data = nullptr;
   };
+
   void push_front(const_reference value){
   };
+
+  /**
+   * @brief Adds an element to the end of the vector.
+   * @param value The value to add.
+   */
   void push_back(const_reference value){
     if (this->capacity() == 0) this->reserve(10);
     else{
@@ -255,14 +363,25 @@ template <typename T> class vector {
     this->m_data[m_end] = value;
     this->m_end++;
   };
+
+  /**
+   * @brief Removes the last element of the vector.
+   */
   void pop_back(){
     if (m_end > 0){
       this->m_end = m_end - 1;
       this->m_data[m_end].~T(); //Destroy the removed target
     }
   };
+
   void pop_front();
 
+  /**
+   * @brief Inserts an element at the specified position.
+   * @param pos Iterator to the position before which the element will be inserted.
+   * @param value The value to insert.
+   * @return Iterator to the inserted element.
+   */
   iterator insert(iterator pos, const_reference value){
     size_type pos_idx = pos - this->begin();
 
@@ -284,8 +403,14 @@ template <typename T> class vector {
 
 
     return pos;
-
   };
+
+  /**
+   * @brief Inserts an element at the specified position (const_iterator version).
+   * @param pos Iterator to the position before which the element will be inserted.
+   * @param value The value to insert.
+   * @return Iterator to the inserted element.
+   */
   iterator insert(const_iterator pos, const_reference value){
     size_type pos_idx = pos - this->begin();
 
@@ -308,6 +433,14 @@ template <typename T> class vector {
     return pos;
   };
 
+  /**
+   * @brief Inserts a range of elements at the specified position.
+   * @tparam InputItr The iterator type.
+   * @param pos Iterator to the position before which the elements will be inserted.
+   * @param first Iterator to the first element in the range.
+   * @param last Iterator to one past the last element in the range.
+   * @return Iterator to the first inserted element.
+   */
   template <typename InputItr>
   iterator insert(iterator pos, InputItr first, InputItr last){
     
@@ -333,8 +466,16 @@ template <typename T> class vector {
       std::copy(first, last, this->begin() + pos_idx); }
     this->m_end += len; 
     return pos;
-
   }
+
+   /**
+   * @brief Inserts a range of elements at the specified position (const_iterator version).
+   * @tparam InputItr The iterator type.
+   * @param pos Iterator to the position before which the elements will be inserted.
+   * @param first Iterator to the first element in the range.
+   * @param last Iterator to one past the last element in the range.
+   * @return Iterator to the first inserted element.
+   */
   template <typename InputItr>
   iterator insert(const_iterator pos, InputItr first, InputItr last){
     size_type pos_idx = pos - this->begin();
@@ -348,7 +489,7 @@ template <typename T> class vector {
     pos = this->begin() + pos_idx;
   }
 
-  //The two cases
+    //The two cases
     if (pos_idx < this->m_end) { 
       std::copy_backward(this->begin() + pos_idx, this->end(), this->end() + len);
       std::copy(first, last, this->begin() + pos_idx); }
@@ -359,14 +500,30 @@ template <typename T> class vector {
     return pos;
   }
 
+  /**
+   * @brief Inserts elements from an initializer list at the specified position.
+   * @param pos Iterator to the position before which the elements will be inserted.
+   * @param ilist The initializer list containing elements to insert.
+   * @return Iterator to the first inserted element.
+   */
   iterator insert(iterator pos, const std::initializer_list<value_type> &ilist){
     return insert(pos, ilist.begin(), ilist.end());
   };
 
+  /**
+   * @brief Inserts elements from an initializer list at the specified position (const_iterator version).
+   * @param pos Iterator to the position before which the elements will be inserted.
+   * @param ilist The initializer list containing elements to insert.
+   * @return Iterator to the first inserted element.
+   */
   iterator insert(const_iterator pos, const std::initializer_list<value_type> &ilist) {
     return insert(pos, ilist.begin(), ilist.end());
   };
 
+  /**
+   * @brief Increases the capacity of the vector to a value greater than or equal to new_cap.
+   * @param new_cap The new capacity.
+   */
   void reserve(size_type new_cap){
     if (new_cap > this->m_capacity){
       T* aux = m_data;
@@ -375,10 +532,18 @@ template <typename T> class vector {
       std::copy(aux, aux + m_end, this->m_data); 
       delete[] aux;
     }
-
   }
+
+  /**
+   * @brief Reduces memory usage by freeing unused memory.
+   */
   void shrink_to_fit(){ this->m_capacity = this->m_end;};
 
+  /**
+   * @brief Replaces the contents with count copies of value.
+   * @param count The new size of the container.
+   * @param value The value to initialize elements of the container with.
+   */
   void assign(size_type count, const_reference value){
     for (size_type i = 0; i < this->m_end; ++i) {
       m_data[i].~T(); //Destroy every possible object in range
@@ -395,9 +560,12 @@ template <typename T> class vector {
     m_end = count;
   };
 
-  void assign(const std::initializer_list<T> &ilist);
-  template <typename InputItr> void assign(InputItr first, InputItr last);
-
+  /**
+   * @brief Erases elements in the range [first, last).
+   * @param first Iterator to the first element to erase.
+   * @param last Iterator to one past the last element to erase.
+   * @return Iterator following the last removed element.
+   */
   iterator erase(iterator first, iterator last) {
     if (first < begin() || last > end() || first > last) {
       throw std::out_of_range("Iterator is out of range");
@@ -420,6 +588,13 @@ template <typename T> class vector {
 
     return begin() + start_index;
   };
+
+  /**
+   * @brief Erases elements in the range [first, last) (const_iterator version).
+   * @param first Iterator to the first element to erase.
+   * @param last Iterator to one past the last element to erase.
+   * @return Iterator following the last removed element.
+   */
   iterator erase(const_iterator first, const_iterator last) {
     if (first < cbegin() || last > cend() || first > last) {
       throw std::out_of_range("Iterator is out of range");
@@ -443,6 +618,11 @@ template <typename T> class vector {
     return begin() + start_index;
   };
 
+  /**
+   * @brief Erases the element at pos.
+   * @param pos Iterator to the element to erase.
+   * @return Iterator following the last removed element.
+   */
   iterator erase(const_iterator pos){
     if (pos < cbegin() || pos >= cend()) { //to ensure that pos is inside the vector
       throw std::out_of_range("Iterator is out of range.");
@@ -466,6 +646,12 @@ template <typename T> class vector {
 
     return begin() + index;
   };
+
+  /**
+   * @brief Erases the element at pos (iterator version).
+   * @param pos Iterator to the element to erase.
+   * @return Iterator following the last removed element.
+   */
   iterator erase(iterator pos){
     if (pos < begin() || pos >= end()) { //to ensure that pos is inside the vector
       throw std::out_of_range("Iterator is out of range.");
@@ -491,25 +677,74 @@ template <typename T> class vector {
   }
 
   // [V] Element access
+
+  /**
+   * @brief Returns a const reference to the last element.
+   * @return Const reference to the last element.
+   */
   const_reference back() const {return m_data[m_end - 1];};
+
+  /**
+   * @brief Returns a const reference to the first element.
+   * @return Const reference to the first element.
+   */
   const_reference front() const {return m_data[0];};
+
+  /**
+   * @brief Returns a reference to the last element.
+   * @return Reference to the last element.
+   */
   reference back(){return m_data[m_end - 1];};
+
+  /**
+   * @brief Returns a reference to the first element.
+   * @return Reference to the first element.
+   */
   reference front() {return m_data[0];};
+
+  /**
+   * @brief Returns a const reference to the element at position idx.
+   * @param idx Index of the element to access.
+   * @return Const reference to the element.
+   */
   const_reference operator[](size_type idx) const {return m_data[idx];}
+
+  /**
+   * @brief Returns a reference to the element at position idx.
+   * @param idx Index of the element to access.
+   * @return Reference to the element.
+   */
   reference operator[](size_type idx) {return m_data[idx];}
 
+  /**
+   * @brief Returns a const reference to the element at position pos with bounds checking.
+   * @param pos Index of the element to access.
+   * @return Const reference to the element.
+   * @throw std::out_of_range if pos is out of range.
+   */
   const_reference at(size_type pos) const{
     if (pos < 0 || pos >= m_end){throw std::out_of_range("Value not in list range!");}
     return m_data[pos];};
 
+  /**
+   * @brief Returns a reference to the element at position pos with bounds checking.
+   * @param pos Index of the element to access.
+   * @return Reference to the element.
+   * @throw std::out_of_range if pos is out of range.
+   */
   reference at(size_type pos){
     if (pos < 0 || pos >= m_end){throw std::out_of_range("Value not in list range!");}
     return m_data[pos];};
 
-  pointer data();
-  const_reference data() const;
 
   // [VII] Friend functions.
+
+  /**
+   * @brief Output stream operator for vector.
+   * @param os The output stream.
+   * @param vec The vector to output.
+   * @return Reference to the output stream.
+   */
   friend std::ostream &operator<<(std::ostream &os, const vector<T> &vec) {
     // O que eu quero imprimir???
     os << "{ ";
@@ -523,6 +758,11 @@ template <typename T> class vector {
     return os;
   }
 
+  /**
+   * @brief Swaps the contents of two vectors.
+   * @param first The first vector.
+   * @param second The second vector.
+   */
   friend void swap(vector<T> &first, vector<T> &second) noexcept {
     // enable ADL
     using std::swap;
@@ -531,13 +771,18 @@ template <typename T> class vector {
     swap(first.m_end, second.m_end);
     swap(first.m_capacity, second.m_capacity);
     swap(first.m_data, second.m_data);
-  }
-
-
-  
+  }  
 };
 
 // [VI] Operators
+
+/**
+ * @brief Equality comparison operator for vectors.
+ * @tparam T The type of elements in the vectors.
+ * @param lhs The left-hand side vector.
+ * @param rhs The right-hand side vector.
+ * @return `true` if vectors are equal, `false` otherwise.
+ */
 template <typename T> bool operator==(const vector<T> & lhs, const vector<T> & rhs){
   if (lhs.size() == rhs.size()){
     for(size_t i = 0; i < lhs.size() ; ++i){
@@ -548,6 +793,13 @@ template <typename T> bool operator==(const vector<T> & lhs, const vector<T> & r
   return false;
 };
 
+/**
+ * @brief Inequality comparison operator for vectors.
+ * @tparam T The type of elements in the vectors.
+ * @param lhs The left-hand side vector.
+ * @param rhs The right-hand side vector.
+ * @return `true` if vectors are not equal, `false` otherwise.
+ */
 template <typename T> bool operator!=(const vector<T> & lhs, const vector<T> & rhs){
     if (lhs.size() == rhs.size()){
     for(size_t i = 0; i < lhs.size() ; ++i){
