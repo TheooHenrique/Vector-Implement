@@ -129,18 +129,87 @@ template <typename T> class vector {
     difference_type operator-(const iterator& other){ return {this->m_ptr - other.m_ptr};}
     
     //=== Offset Options ===
+
+    /**
+     * @brief Addition operator (integer + iterator).
+     * @param n The offset to add.
+     * @param it The iterator to offset.
+     * @return New iterator pointing to n positions after it.
+     */
     friend iterator operator+(int n, iterator it){return it.m_ptr + n;}
+
+    /**
+     * @brief Addition operator (iterator + integer).
+     * @param it The iterator to offset.
+     * @param n The offset to add.
+     * @return New iterator pointing to n positions after it.
+     */
     friend iterator operator+(iterator it, int n){return it.m_ptr + n;}
+
+    /**
+     * @brief Subtraction operator (iterator - integer).
+     * @param it The iterator to offset.
+     * @param n The offset to subtract.
+     * @return New iterator pointing to n positions before it.
+     */
     friend iterator operator-(iterator it, int n){return it.m_ptr - n;}
+
+    /**
+     * @brief Compound addition assignment operator.
+     * @param n The offset to add.
+     * @return Reference to the modified iterator.
+     */
     iterator operator+=(int n){ this->m_ptr += n; return *this;}
+
+    /**
+     * @brief Compound subtraction assignment operator.
+     * @param n The offset to subtract.
+     * @return Reference to the modified iterator.
+     */
     iterator operator-=(int n){ this->m_ptr -= n; return *this;}
 
     //=== Comparison Operators ===
+
+    /**
+     * @brief Equality comparison operator for iterators.
+     * @param other The iterator to compare with.
+     * @return true if both iterators point to the same element, false otherwise.
+     */
     bool operator==(const iterator& other) const { return (m_ptr == other.m_ptr); }
-    bool operator!=(const iterator& other) const { return (m_ptr != other.m_ptr); } //needed for the end function to work
+
+    /**
+     * @brief Inequality comparison operator for iterators.
+     * @param other The iterator to compare with.
+     * @return true if iterators point to different elements, false otherwise.
+     */
+    bool operator!=(const iterator& other) const { return (m_ptr != other.m_ptr); }
+
+    /**
+     * @brief Less-than comparison operator for iterators.
+     * @param other The iterator to compare with.
+     * @return true if this iterator points to an earlier element than other, false otherwise.
+     */
     bool operator<(const iterator& other) const {return (m_ptr < other.m_ptr);}
+
+    /**
+     * @brief Greater-than comparison operator for iterators.
+     * @param other The iterator to compare with.
+     * @return true if this iterator points to a later element than other, false otherwise.
+     */
     bool operator>(const iterator& other) const {return (m_ptr > other.m_ptr);}
+
+    /**
+     * @brief Less-than-or-equal comparison operator for iterators.
+     * @param other The iterator to compare with.
+     * @return true if this iterator points to same or earlier element than other, false otherwise.
+     */
     bool operator<=(const iterator& other) const {return (m_ptr <= other.m_ptr);}
+
+    /**
+     * @brief Greater-than-or-equal comparison operator for iterators.
+     * @param other The iterator to compare with.
+     * @return true if this iterator points to same or later element than other, false otherwise.
+     */
     bool operator>=(const iterator& other) const {return (m_ptr >= other.m_ptr);}
 
   };
@@ -203,7 +272,19 @@ template <typename T> class vector {
     }
 
     //=== Comparison Operators ===
+
+    /**
+     * @brief Equality comparison operator for const_iterators.
+     * @param other The const_iterator to compare with.
+     * @return true if both iterators point to the same element, false otherwise.
+     */
     bool operator==(const const_iterator& other) const { return (m_ptr == other.m_ptr); }
+
+    /**
+     * @brief Inequality comparison operator for const_iterators.
+     * @param other The const_iterator to compare with.
+     * @return true if iterators point to different elements, false otherwise.
+     */
     bool operator!=(const const_iterator& other) const { return (m_ptr != other.m_ptr); } //needed for the end function to work
 
   };

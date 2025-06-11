@@ -6,6 +6,7 @@ project (VectorProject VERSION 1.0.0 LANGUAGES CXX )
 # compile_commands.json, que ajuda ferramentas externas a entenderem o processo
 # de compilação do projeto.
 set(CMAKE_EXPORT_COMPILE_COMMANDS 1)
+set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -g -O0")
 
 #=== ADDING SUBDIRECTORIES ===#
 set( TEST_LIB "tm" )
