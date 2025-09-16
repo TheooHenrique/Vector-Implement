@@ -1,76 +1,96 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/0flgnrDw)
-# Introduction
+# Identificação Pessoal
 
-In this repository you'll find the support code for the development of the Project `sc::vector`.
-The description of the assignment may be found [**here**](docs/projeto_TAD_vector.pdf).
+- Nome: *Haniel Lucas Machado Rocha*
+- Email: *hani.lucas70@gmail.com*
+- Nome: *Theo Henrique da Silva Borges*
+- Email: *theo123b@gmail.com*
+- Turma: *Turma 02*
 
-# Organization
+# Descrição do Projeto
+Esse projeto tem a finalidade de aprimorar os conhecimentos dos alunos sobre a classe vector, além de praticar boas práticas ao fazer classes em c++. O projeto consiste na implementação de uma classe sc::vector, com as mesmas funcionalidades do std::vector. No trabalho, foram submetidos testes dos atributos e métodos presentes na classe std::vector, para que a nova classe implementada tivesse as mesmas características da tradicional do c++.
 
-The folders and files of this project are the following:
+# O que foi feito:
+Aqui listamos o que foi feito por cada discente.
 
-- `tm`: This folder contains the source code of the library that provides _unit tests_ support. Do not change or delete this folder.
-- `tests`: This folder stores the source code that implements the unit tests. It has the files `main.cpp`, `iterator_tests.cpp`,
-  `vector_tests.hpp`, `move_semantics_tests.cpp` (optional tests), that contains
-  all the tests. You might want to change this file and turn off some of the
-  tests while you have not finished all the `sc::vector`'s methods (more on that later).
-- `include`: This folder contains the file `vector.hpp`, where you should code the implementation of the class `sc::vector`.
-- `docs`: This folder has a [pdf file](docs/projeto_TAD_vector.pdf) describing the vector project.
-- `README.md`: This file.
-- `author.md`: The file in which you should insert the identification of the authors and report which items of the project were implemented.
-- `CMakeLists.txt`: The `cmake` script to compile the project.
-
-# Compiling
-
-This project may be compiled with [CMake](https://cmake.org). CMake is an open-source, cross-platform family of tools designed to build, test and package software. Basically, cmake reads a script (`CMakeLists.txt`) with meta-information on the project and **creates a Makefile automatically**, tailored to your system configuration.
-After that, you may run the `make` command, as usual.
-Alternatively, the same script might be used to create Xcode projects, Ninja, or Microsoft Visual Studio projects, for instance.
-
-CMake supports **out-of-source** build. This means the _source code_ is stored in **one** folder and the _generated executable files_ might be stored in **another** folder: a well organized project should never mix-up the source tree with the build tree.
-
-In particular, this project creates a single **target** (executable), called `run_tests`.
-
-But don't worry, they are already set up in the `CMakeLists.txt` script.
-
-To compile this project with [cmake](https://cmake.org) follow these steps (from the root folder):
-
-1. `cmake -S . -B build`: asks cmake to create the build directory and generate the Unix Makefile based on the script found in the root folder `CMakeLists.txt`, on the current level.
-2. `cmake --build build`: triggers the compiling process.
-
-The executable is created inside the `build` directory.
-
-For further details, please refer to the [cmake documentation website](https://cmake.org/cmake/help/v3.14/manual/cmake.1.html).
-
-## About the tests
-
-We have in this project two batches of tests: 31 unit tests for the `sc::vector` class, and 16 unit tests for the `sc::vector::iterator` class. You should try to get passed all these tests.
-
-All tests begin **deactivated** by default, via a [_conditional preprocessing block_](https://en.cppreference.com/w/cpp/preprocessor/conditional) marked with a `#ifdef SOMETHING` ... `#endif`.
-To activate a test you need to turn on the test by changing the test indicator from `NO` to `YES` inside the files `vector_tests.hpp` (to control the vector tests), and `iterator_test.cpp` (to control the iterator tests).
-For example, to activate the default constructor test the code will become this:
-
-```cpp
-// Test default ctro's size and capacity initial values.
-#define DEFAULT_CTRO YES  // Change it to YES to activate the test.
+### Por Haniel Lucas Machado Rocha:
+```
+Funções do vector: Erase, Erase_Range, insert_initializer, ref_front, ref_back, const_back, const front
+Funções do iterator: begin, cbegin, end, cend, pre_inc, post_inc, pre_dec
+Comentários Doxygen
 ```
 
-## Compiling without cmake
-
-If you wish to compile this project without the cmake, create the `build` folder manually (`mkdir build`), then try to run the command below from the source folder:
-
-```bash
-g++ -Wall -std=c++17 -I include -I tm tm/test_manager.cpp tests/main.cpp tests/iterator_tests.cpp -o build/run_tests
+### Por Theo Henrique da Silva Borges:
+```
+Funções do vector: default_constructor, size_constructor, range_constructor, copy_constructor, assignment operator, assignment initializer, size, clear, push_back, pop_back, assign_count_values, const_index_op, ref_index_op, const_at_index, ref_at_index, reserve, capacity, shrink, equal operator, different operator, insert, insert range.
+Funções do Iterator: difference, dereference, add offset iterator, add iterator offset, sub iterator offset, self add it offset, self sub iterator offset, less, equal, leq, geq, equal, different.
 ```
 
-# Running
+# Dificuldades
 
-From the project's root folder, run as usual (assuming `$` is the terminal prompt):
+Em certos momentos, era difícil alocar memória corretamente. Em nenhum momento foi um grande impeditivo para a realização do projeto, mas é algo que tomou muito tempo: Desenhando os espaços de memória para simular alocações.
+Além disso, havia erro nos testes do insert_range e push_back. O insert_range alocava memória erroneamente, mas como pensamos que o problema estava no vector implementado, ficamos um tempo tentando resolver. De forma análoga, o push_back apresentava Warnings de tipagem causados pelos testes.
+Ademais, a parte mais difícil foi pensar em como implementar as funções mais difíceis, como insert e erase. 
 
-```
-$ ./build/run_tests
-```
+# Indique quais métodos das classes abaixo foram implementados
+Abaixo estão listadas todos os métodos que foram implementados.
+## Implementação do Vector
 
-# Authorship
+**Special members (21 credits)**
+- [V] Regular constructor (3 credits)
+- [V] Destructor (3 credits)
+- [V] Copy constructor (3 credits)
+- [V] Constructor from range (3 credits)
+- [V] Constructor from initialize list (3 credits)
+- [V] Assignment operator (x 2) (6 credits)
 
-Program developed by Selan (<selan.santos@ufrn.br>).
+**Iterator methods (4 credits)**
+- [V] `begin()` (1 credits)
+- [V] `end()` (1 credits)
+- [V] `cbegin()` (1 credits)
+- [V] `cend()` (1 credits)
 
-&copy; DIMAp/UFRN 2016-2025.
+**Capacity methods (3 credits)**
+- [V] `empty()` (1 credits);
+- [V] `size()` (1 credits);
+- [V] `capacity()` (1 credits);
+
+**Modifiers methods (52 credits)**
+- [V] `clear()` (1 credits)
+- [V] `push_back()` (3 credits)
+- [V] `pop_back()` (3 credits)
+- [V] `insert()` \times 6 (18 credits)
+- [V] `reserve()` (3 credits)
+- [V] `shrink_to_fit()` (3 credits)
+- [V] `assign()` \times 3 (9 credits)
+- [V] `erase()` \times 4 (12 credits)
+
+**Element access methods (10 credits)**
+- [V] `front()` (1 credits)
+- [V] `back()` (1 credits)
+- [V] `operator[]()` \times 2 (4 credits)
+- [V] `at()` \times 2 (4 credits)
+
+**Operators (2 credits)**
+- [V] `operator==()` (1 credits)
+- [V] `operator!=()` (1 credits)
+
+## Implementação do Iterator
+
+**Special members (3 credits)**
+- [V] Regular constructor (1 credits)
+- [V] Copy constructor (1 credits)
+- [V] Assignment operator (1 credits)
+
+**Navigation methods (17 credits)**
+- [V] increment operator `++it` and `it++` (2 credits)
+- [V] decrement operator `--it` and `it--` (2 credits)
+- [V] forward jump operator `it + n` or `n + it`   (2 credits)
+- [V] backward jump operator `it - n`  (1 credits)
+- [V] forward self jump operator `it += n`  ($2$ credits);
+- [V] backward self jump operator `it -= n`   ($2$ credits);
+- [V] difference between iterators `it1-it2` (1 credits)
+- [V] dereference operator `*it` (1 credits)
+- [V] equality/difference operators `it1==it2` and `it1!=it2` (2 credits)
+- [V] greater/less than operators `it1<it2` and `it1>it2` ($2$ credits);
+--------
+&copy; DIMAp/UFRN 2021.
